@@ -824,7 +824,14 @@ func QueryHandler(qt *querytracer.Tracer, startTime time.Time, w http.ResponseWr
 			return httpserver.GetRequestURI(r)
 		},
 	}
-	qs := promql.NewQueryStats(query, nil, ec)
+	if isDebug {
+		if err := populateSimulatedData(r, at, ec); err != nil {
+			_ = r.Body.Close()
+			return fmt.Errorf("cannot read simulated samples: %w", err)
+		}
+	}
+	_ = r.Body.Close()
+	qs := promql.NewQueryStats(query, at, ec)
 	ec.QueryStats = qs
 
 	result, err := promql.Exec(qt, ec, query, true)
