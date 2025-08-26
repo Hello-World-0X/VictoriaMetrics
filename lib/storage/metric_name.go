@@ -722,3 +722,10 @@ func normalizeTagKey(key []byte) []byte {
 	}
 	return tagKey
 }
+
+// SimulatedSamples represents simulated time series data for debugging queries.
+type SimulatedSamples struct {
+	Name       MetricName
+	Value      []float64
+	Timestamps []int64
+}

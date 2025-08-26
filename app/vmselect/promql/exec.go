@@ -325,3 +325,28 @@ func escapeDots(s string) string {
 	}
 	return string(result)
 }
+
+func extractMetricsFromQuery(query string) ([]string, error) {
+	expr, err := metricsql.Parse(query)
+	if err != nil {
+		return nil, fmt.Errorf("error parsing query: %w", err)
+	}
+
+	var metrics []string
+	metricsql.VisitAll(expr, func(e metricsql.Expr) {
+		if me, ok := e.(*metricsql.MetricExpr); ok {
+			metricStr := string(me.AppendString(nil))
+			if metricStr != "" {
+				metrics = append(metrics, metricStr)
+			}
+		}
+	})
+
+	return metrics, nil
+}
+
+// ExtractMetricsFromQuery extracts metric expressions from a PromQL query.
+// This is the exported version of extractMetricsFromQuery.
+func ExtractMetricsFromQuery(query string) ([]string, error) {
+	return extractMetricsFromQuery(query)
+}

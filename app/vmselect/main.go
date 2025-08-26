@@ -286,6 +286,24 @@ func RequestHandler(w http.ResponseWriter, r *http.Request) bool {
 			return true
 		}
 		return true
+	case "/api/v1/config":
+		configRequests.Inc()
+		httpserver.EnableCORS(w, r)
+		if err := prometheus.ConfigHandler(qt, startTime, w, r); err != nil {
+			configErrors.Inc()
+			httpserver.SendPrometheusError(w, r, err)
+			return true
+		}
+		return true
+	case "/extract-metric-exprs":
+		extractMetricExprsRequests.Inc()
+		httpserver.EnableCORS(w, r)
+		if err := prometheus.ExtractMetricExprsHandler(qt, startTime, w, r); err != nil {
+			extractMetricExprsErrors.Inc()
+			httpserver.SendPrometheusError(w, r, err)
+			return true
+		}
+		return true
 	case "/federate":
 		federateRequests.Inc()
 		if err := prometheus.FederateHandler(startTime, w, r); err != nil {
@@ -648,6 +666,12 @@ var (
 
 	exportNativeRequests = metrics.NewCounter(`vm_http_requests_total{path="/api/v1/export/native"}`)
 	exportNativeErrors   = metrics.NewCounter(`vm_http_request_errors_total{path="/api/v1/export/native"}`)
+
+	configRequests = metrics.NewCounter(`vm_http_requests_total{path="/api/v1/config"}`)
+	configErrors   = metrics.NewCounter(`vm_http_request_errors_total{path="/api/v1/config"}`)
+
+	extractMetricExprsRequests = metrics.NewCounter(`vm_http_requests_total{path="/extract-metric-exprs"}`)
+	extractMetricExprsErrors   = metrics.NewCounter(`vm_http_request_errors_total{path="/extract-metric-exprs"}`)
 
 	federateRequests = metrics.NewCounter(`vm_http_requests_total{path="/federate"}`)
 	federateErrors   = metrics.NewCounter(`vm_http_request_errors_total{path="/federate"}`)

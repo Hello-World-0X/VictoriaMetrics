@@ -156,6 +156,9 @@ type EvalConfig struct {
 	// The caller must initialize QueryStats, otherwise it isn't collected.
 	QueryStats *QueryStats
 
+	// SimulatedSamples contains simulated time series data for debugging queries.
+	SimulatedSamples []*storage.SimulatedSamples
+
 	timestamps     []int64
 	timestampsOnce sync.Once
 }
@@ -176,6 +179,7 @@ func copyEvalConfig(src *EvalConfig) *EvalConfig {
 	ec.CacheTagFilters = src.CacheTagFilters
 	ec.GetRequestURI = src.GetRequestURI
 	ec.QueryStats = src.QueryStats
+	ec.SimulatedSamples = src.SimulatedSamples
 
 	// do not copy src.timestamps - they must be generated again.
 	return &ec
